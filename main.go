@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -250,7 +251,13 @@ func main() {
 	}
 
 	// Drain and delete nodes one by one with timeout
-	for _, nodeGroup := range nodeGroups {
-		drainAndDeleteNodes(ctx, clientset, logger, nodeGroup)
+	var wg sync.WaitGroup
+	for role, nodeGroup := range nodeGroups {
+		wg.Add(1)
+		go func(role string, group []corev1.Node) {
+			defer wg.Done()
+			drainAndDeleteNodes(ctx, clientset, logger.WithField("role", role), group)
+		}(role, nodeGroup)
 	}
+	wg.Wait()
 }
