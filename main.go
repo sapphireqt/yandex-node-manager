@@ -127,7 +127,7 @@ func drainAndDeleteNodes(parentCtx context.Context, client kubernetes.Interface,
 		helper := &drain.Helper{
 			Ctx:                   ctx,
 			Client:                client,
-			Force:                 true,
+			Force:                 false,      // PDB matters!
 			IgnoreAllDaemonSets:   true,
 			DeleteEmptyDirData:    true,
 			GracePeriodSeconds:    -1,
