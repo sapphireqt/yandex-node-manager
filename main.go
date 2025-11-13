@@ -146,14 +146,6 @@ func drainAndDeleteNodes(parentCtx context.Context, client kubernetes.Interface,
 			continue
 		}
 
-		// Cordon
-		if err := drain.RunCordonOrUncordon(helper, latest, true); err != nil {
-			nodeLogger.WithError(err).Error("failed to cordon node")
-			cancel()
-			continue
-		}
-		nodeLogger.Infof("node cordoned: %s", latest.Name)
-
 		// Drain
 		if err := drain.RunNodeDrain(helper, latest.Name); err != nil {
 			nodeLogger.WithError(err).Error("failed to drain node within timeout")
