@@ -18,8 +18,9 @@ import (
 )
 
 const preemptibleLabelSelector = "yandex.cloud/preemptible=true"
-const nodeTTL = 20 * time.Hour
-const nodeOperationTimeout = 10 * time.Minute
+const nodeTTL 								 = 20 * time.Hour
+const nodeOperationTimeout     = 10 * time.Minute
+const waitForNode 					   = false
 
 // filterNodesRunningMoreThan20h returns nodes whose creation timestamp is older than 20 hours.
 func filterNodesRunningTooLong(nodes []corev1.Node, ttl time.Duration) []corev1.Node {
@@ -169,7 +170,7 @@ func drainAndDeleteNodes(parentCtx context.Context, client kubernetes.Interface,
 		}
 
 		// Wait until the autoscaler restores the group's size and there are at least as many Ready nodes as before deletion
-		if role != "" && prevTotal > 0 {
+		if role != "" && prevTotal > 0 && waitForNode {
 			if ok := waitForReplacementNode(ctx, client, role, prevTotal, prevReady, nodeLogger); ok {
 				// Refresh baseline counts for the next iteration
 				if t, r, _, err := countNodesByRole(ctx, client, role); err == nil {
